@@ -135,10 +135,23 @@ main{width:min(1120px,100% - 2.4rem)}
 .spots ul{margin:0;padding-left:1.2rem}
 .spots li+li{margin-top:.35rem}
 @media(max-width:760px){.map-panel{display:flex;flex-direction:column}.map-selection{order:-1;border-top:0;border-bottom:1px solid var(--line)}.dialog-nav{gap:.3rem}.dialog-nav .pill{padding:.35rem .55rem}}
+
+.zoom-touch{display:none}
+@media (pointer:coarse){.zoom-touch{display:inline}.zoom-trackpad{display:none}}
+@media(max-width:760px){
+  body.map-sheet-open{overflow:hidden}
+  body.map-sheet-open #map-panel{position:fixed;inset:0;z-index:10;display:block;border:0;border-radius:0}
+  body.map-sheet-open #map{height:100%;width:100%}
+  body.map-sheet-open #map-selection,body.map-sheet-open .map-foot{display:none!important}
+  body.map-sheet-open .leaflet-bottom{bottom:auto;top:0}
+  body.map-sheet-open .leaflet-top.leaflet-left{top:env(safe-area-inset-top,0px)}
+  #dialog.map-sheet[open]{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:none;max-height:58dvh;
+    z-index:20;border-radius:1.15rem 1.15rem 0 0;padding-bottom:env(safe-area-inset-bottom,0px);overscroll-behavior:contain}
+}
 </style>
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 </head>
-<body data-map-version="5">
+<body data-map-version="6">
 <header><a class="brand" href="../albume-absolventi.html" aria-label="DYO · Oferta de albume">DYO <small>Endless Memories</small></a><h1>Unde facem pozele de clasă?</h1><p>Explorează locațiile din jurul Agrijului și salvează-le pe cele care îți plac.</p></header>
 <main>
 <section class="controls" aria-label="Filtre pentru locații">
@@ -166,9 +179,9 @@ main{width:min(1120px,100% - 2.4rem)}
 <p id="selection-description"></p>
 </div>
 <button type="button" class="pill close-icon" id="selection-close" aria-label="Închide rezumatul"><span aria-hidden="true">×</span></button>
-<button type="button" class="pill" id="selection-details" aria-haspopup="dialog">Extinde detaliile</button>
+<button type="button" class="pill" id="selection-details" aria-haspopup="dialog">Deschide detaliile</button>
 </section>
-<div class="map-foot"><small>Mărești harta cu două degete sau cu + și −.</small><div class="map-tools"><button type="button" id="reset-map" class="pill">Toate punctele</button><button type="button" id="go-list" class="pill">Vezi lista</button></div></div>
+<div class="map-foot"><small><span class="zoom-touch">Depărtează sau apropie două degete pe hartă.</span><span class="zoom-trackpad">Pentru zoom, apropie sau depărtează degetele pe trackpad deasupra hărții.</span><span> Poți folosi și + sau −.</span></small><div class="map-tools"><button type="button" id="reset-map" class="pill">Toate punctele</button><button type="button" id="go-list" class="pill">Vezi lista</button></div></div>
 </section>
 <section class="list-panel" id="list-panel" aria-labelledby="list-title">
 <div class="list-head"><h2 id="list-title">Locații <small id="count" aria-live="polite"></small></h2><button type="button" id="share-favorites" class="pill" hidden>Copiază lista de favorite</button></div>
@@ -214,6 +227,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // Future feature request: show a shared save count per location, with one toggle per visitor and no public voter names.
   const storageKey = "dyo-locatii-favorite-v1";
   const dialog = el("dialog");
+  const mapSheetTrial = new URL(location.href).searchParams.get("layout") === "map";
+  const smallScreen = window.matchMedia("(max-width:760px)");
   const normalize = (value) => value.toLocaleLowerCase("ro").normalize("NFD").replace(/\p{Diacritic}/gu,"");
   const escape = (value) => String(value).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const shareUrl = new URL(location.href);
@@ -246,6 +261,7 @@ document.addEventListener("DOMContentLoaded", () => {
     map.zoomControl.getContainer().querySelector(".leaflet-control-zoom-in").setAttribute("aria-label","Mărește harta");
     map.zoomControl.getContainer().querySelector(".leaflet-control-zoom-out").setAttribute("aria-label","Micșorează harta");
     map.on("zoomend moveend",syncMapLabels);
+    bindMapGestures();
     const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{
       maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(map);
@@ -261,6 +277,43 @@ document.addEventListener("DOMContentLoaded", () => {
     const startIcon = L.divIcon({html:'<div class="origin">Agrij</div>',className:"",iconSize:[58,32],iconAnchor:[29,16]});
     L.marker(origin,{icon:startIcon,title:"Agrij, punct de plecare",alt:"Agrij, punct de plecare"})
       .addTo(map).bindPopup("Agrij · punct de plecare");
+  }
+  function bindMapGestures() {
+    const target = el("map");
+    let wheelAmount = 0;
+    let lastWheel = 0;
+    let nativeGesture = null;
+    target.addEventListener("wheel",(event) => {
+      if (!event.ctrlKey) return;
+      if (event.cancelable) event.preventDefault();
+      if (nativeGesture) return;
+      if (event.timeStamp-lastWheel>250) wheelAmount=0;
+      lastWheel=event.timeStamp;
+      const unit=event.deltaMode===1 ? 16 : event.deltaMode===2 ? target.clientHeight : 1;
+      wheelAmount-=event.deltaY*unit;
+      if (Math.abs(wheelAmount)<28) return;
+      const direction=Math.sign(wheelAmount);
+      wheelAmount=0;
+      const zoom=Math.max(map.getMinZoom(),Math.min(map.getMaxZoom(),map.getZoom()+direction));
+      if (zoom!==map.getZoom()) map.setZoomAround(map.mouseEventToContainerPoint(event),zoom,{animate:false});
+    },{passive:false});
+    target.addEventListener("gesturestart",(event) => {
+      if (event.cancelable) event.preventDefault();
+      // Leaflet itself handles two-finger touch input on phones.
+      if (window.matchMedia("(pointer:fine)").matches) {
+        nativeGesture={zoom:map.getZoom(),point:map.mouseEventToContainerPoint(event)};
+      }
+    },{passive:false});
+    target.addEventListener("gesturechange",(event) => {
+      if (event.cancelable) event.preventDefault();
+      if (!nativeGesture || !(event.scale>0)) return;
+      const zoom=Math.max(map.getMinZoom(),Math.min(map.getMaxZoom(),nativeGesture.zoom+Math.round(Math.log2(event.scale))));
+      if (zoom!==map.getZoom()) map.setZoomAround(nativeGesture.point,zoom,{animate:false});
+    },{passive:false});
+    target.addEventListener("gestureend",(event) => {
+      if (event.cancelable) event.preventDefault();
+      nativeGesture=null;
+    },{passive:false});
   }
   function updateSelection() {
     const place = byId.get(selectedId);
@@ -340,7 +393,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const icon = L.divIcon({html,className:"place-marker",iconSize:[32,32],iconAnchor:(sharedStart && place.mapAnchor)||[16,16]});
       const marker = L.marker([place.lat,place.lon],{icon,title:place.name,alt:place.name}).addTo(markers);
       marker.getElement().setAttribute("aria-label",place.name);
-      marker.on("click",() => selectPlace(place.id,true));
+      marker.on("click",() => openPlace(place.id));
       markersById.set(place.id,marker);
     });
     if (selectedId && markersById.has(selectedId)) {
@@ -481,7 +534,21 @@ document.addEventListener("DOMContentLoaded", () => {
     url.hash = id;
     history.replaceState(null,"",url);
     syncNav();
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      if (mapSheetTrial && smallScreen.matches && map) {
+        document.body.classList.add("map-sheet-open");
+        dialog.classList.add("map-sheet");
+        dialog.show();
+        map.invalidateSize({pan:false,animate:false});
+      } else {
+        dialog.showModal();
+      }
+    }
+    if (dialog.classList.contains("map-sheet") && map) {
+      const area=map.getSize();
+      const aboveSheet=Math.max(50,area.y-dialog.getBoundingClientRect().height);
+      map.panBy([0,(area.y-aboveSheet)/2+12],{animate:false});
+    }
     dialog.scrollTop = 0;
   }
   function closePlayer() {
@@ -569,7 +636,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const photo = event.target.closest("[data-photo]");
     const player = event.target.closest("[data-player]");
     if (favorite) toggleFavorite(favorite.dataset.favorite);
-    if (open) selectPlace(open.dataset.open,true);
+    if (open) openPlace(open.dataset.open);
     if (event.target.closest("[data-show-map]")) {
       lastFocus = el("selection-details");
       dialog.close();
@@ -590,7 +657,21 @@ document.addEventListener("DOMContentLoaded", () => {
       copyUrl(url.href,el("detail-status"));
     }
   });
+  document.addEventListener("keydown",(event) => {
+    if (event.key==="Escape" && dialog.open && dialog.classList.contains("map-sheet")) dialog.close();
+  });
+  smallScreen.addEventListener("change",(event) => {
+    if (!event.matches && dialog.open && dialog.classList.contains("map-sheet")) dialog.close();
+  });
   dialog.addEventListener("close",() => {
+    if (dialog.classList.contains("map-sheet")) {
+      dialog.classList.remove("map-sheet");
+      document.body.classList.remove("map-sheet-open");
+      if (map) {
+        map.invalidateSize({pan:false,animate:false});
+        if (selectedId) selectPlace(selectedId);
+      }
+    }
     closePlayer();
     const url = new URL(location.href);
     url.hash = "";
