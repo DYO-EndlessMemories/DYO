@@ -33,32 +33,32 @@
     .wordmark strong { font: 1.45rem var(--serif); }
     .wordmark span { margin-top: .2rem; color: var(--gold); font-size: .62rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
     time { color: var(--gold); font-size: .9rem; font-weight: 650; text-align: right; }
-    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 17rem); align-items: center; gap: clamp(2rem, 7vw, 5rem); padding-block: clamp(3rem, 8vw, 6rem); }
-    .hero-copy { max-width: 39rem; }
+    .hero { padding-block: clamp(2.35rem, 5vw, 4rem); text-align: center; }
+    .hero-copy { max-width: 44rem; margin-inline: auto; }
     .emblem { width: 1.25rem; height: 1.25rem; object-fit: contain; flex: none; }
     .hero .emblem { width: 1.65rem; height: 1.65rem; margin-bottom: .6rem; }
     h1, h2, p { margin: 0; }
     h1, h2 { font-family: var(--serif); font-weight: 400; }
-    h1 { font-size: clamp(2.85rem, 8vw, 5.3rem); line-height: .98; letter-spacing: -.055em; }
-    .lead { margin-top: 1.25rem; font-family: var(--serif); font-style: italic; font-size: 1.07rem; color: var(--muted); }
-    .team { margin-top: .85rem; color: var(--gold); font-size: .9rem; font-weight: 650; }
-    .price { padding: 1.5rem; border: 1px solid var(--rule); background: var(--cream); text-align: center; }
-    .price-label { display: block; color: var(--gold); font-size: .78rem; font-weight: 700; }
-    .price-value { display: flex; align-items: baseline; justify-content: center; gap: .75rem; margin-top: .2rem; font-family: var(--serif); white-space: nowrap; }
-    .price-value del { color: var(--muted); font-size: 1.2rem; text-decoration-color: var(--gold); }
-    .price-value strong { font-size: 2.45rem; line-height: 1.2; font-weight: 400; }
-    .price a { display: inline-block; margin-top: .75rem; color: var(--ink); font-size: .87rem; text-underline-offset: .25em; }
+    h1 { font-size: clamp(2.5rem, 6vw, 4.65rem); line-height: 1.04; letter-spacing: -.05em; text-wrap: balance; }
+    h1 span { white-space: nowrap; }
+    .lead { margin: 1rem auto 0; max-width: 39rem; font-family: var(--serif); font-style: italic; font-size: 1.04rem; color: var(--muted); }
+    .team { margin-top: .7rem; color: var(--gold); font-size: .9rem; font-weight: 650; }
+    .price { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: .3rem .85rem; padding-block: 1rem 1.2rem; border-top: 1px solid var(--rule); }
+    .price-label { color: var(--muted); font-size: .84rem; font-weight: 600; }
+    .price-value { display: inline-flex; align-items: baseline; gap: .5rem; font-family: var(--serif); white-space: nowrap; }
+    .price-value del { color: var(--muted); font-size: .95rem; text-decoration-color: var(--gold); }
+    .price-value strong { font-size: 1.27rem; font-weight: 400; }
     .coverage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.6rem, 5vw, 4rem); padding-block: 2rem 2.75rem; border-top: 1px solid var(--rule); }
     h2 { display: flex; align-items: center; gap: .65rem; font-size: clamp(1.55rem, 4vw, 2.2rem); line-height: 1.15; }
     .description { margin-top: .8rem; color: var(--muted); }
     .list { margin: 1rem 0 0; padding: 0; list-style: none; }
     .list li { position: relative; padding-inline-start: 1.2rem; margin-top: .52rem; }
     .list li::before { content: "♥"; position: absolute; inset-inline-start: 0; top: .22em; color: var(--gold); font-size: .72em; }
-    .gift { background: #f2ecdd; padding: clamp(1.35rem, 4vw, 2.2rem); }
+    .gift { background: var(--cream); padding: clamp(1.2rem, 3vw, 1.8rem); }
     .gift p { margin-top: .65rem; color: var(--muted); }
     .extras { padding-block: 2rem; }
     .extras .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2rem; }
-    .closing { display: flex; align-items: center; gap: .65rem; padding-block: 1rem 1.6rem; color: var(--muted); font-family: var(--serif); font-style: italic; }
+    .closing { display: flex; align-items: center; justify-content: center; gap: .65rem; padding-block: .45rem 1.6rem; color: var(--muted); font-family: var(--serif); font-style: italic; }
     .footer { flex-wrap: wrap; border-top: 1px solid var(--rule); padding-block: 1.2rem 1.8rem; font-size: .9rem; }
     .footer a { text-underline-offset: .25em; }
     .reveal { opacity: 1; transform: none; filter: none; }
@@ -67,21 +67,23 @@
       .reveal.is-waiting { opacity: 0; transform: translateY(14px); filter: blur(5px); }
       .reveal.is-waiting:focus-within { opacity: 1; transform: none; filter: none; transition: none; }
       .hero-copy { animation: arrive .6s ease both; }
-      .price { animation: arrive .6s .1s ease both; }
       @keyframes arrive { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
     }
     @media (max-width: 42rem) {
       .wrap { width: min(100% - 2rem, 32rem); }
-      .hero, .coverage { grid-template-columns: 1fr; }
-      .hero { gap: 1.6rem; padding-block: 2.5rem; }
+      .hero { padding-block: 2.3rem; }
+      .hero-copy { text-align: start; }
+      .coverage { grid-template-columns: 1fr; }
       .coverage { gap: 1.8rem; }
+      .coverage > section + section { padding-top: 1.6rem; border-top: 1px solid var(--rule); }
       .extras .list { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     @media print {
       .wrap { width: 100%; }
       .reveal.is-waiting { opacity: 1; transform: none; filter: none; }
-      .hero-copy, .price { animation: none; }
+      .hero-copy { animation: none; }
+      .price { break-inside: avoid; }
     }
   </style>
 </head>
@@ -97,15 +99,10 @@
     <section class="hero" aria-labelledby="titlu">
       <div class="hero-copy">
         <img class="emblem" src="data:image/png;base64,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" alt="" width="24" height="24">
-        <h1 id="titlu">Cinematic<br>Love Story</h1>
+        <h1 id="titlu">Cinematic <span>Love Story</span></h1>
         <p class="lead">Transformăm ziua voastră într-un film autentic, plin de emoție, lumină și eleganță. Ne concentrăm pe detalii, pe expresii reale și pe atmosfera care face ca fiecare nuntă să fie unică. Oferim o abordare cinematografică și naturală, perfect echilibrată.</p>
         <p class="team">1 fotograf și 1 videograf</p>
       </div>
-      <aside class="price" aria-label="Tarif pachet">
-        <span class="price-label">Tarif pachet</span>
-        <div class="price-value"><del aria-label="Tarif anterior: 1.100 euro">1.100&nbsp;€</del><strong aria-label="Tarif actual: 800 euro">800&nbsp;€</strong></div>
-        <a href="tel:+40754241346">Discutăm detaliile</a>
-      </aside>
     </section>
 
     <div class="coverage">
@@ -149,6 +146,10 @@
       </ul>
     </section>
     <p class="closing reveal"><img class="emblem" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACoAAAAmCAYAAACyAQkgAAADBElEQVR42sXY3YtWVRQG8J82hURkNqEWZWoTg1E26PiqUxESERF93BhURFAX3fRP9Bd0FREUXRUkdhUS2kVRpuBU9jFNltXYaIWROI32IaXTzbo4HN5zzj7n3WMPbM7H3mft56y91rM/ljz/TE8CHsJfeFc37MR1+BbvdDGwNKHN1RjD1o4kH8QtuAq9rnZSiG7DElyCHR362Fh67i0W0bHC/XhL+3dgqM8IjeQkuhJP49LCu8vxBIYT7Vf9WGuvDlW8fxLrK+pG8ByO4o0a26MRl/1wM1bg9CAevRJXJHzb1KY3YH2jR+fxEtbhPqwq1f+EfZitsTtcMyLF2N+bI0ZnYmjPF96dwysNJFO9tQybc2X9PKYKz58m2h1LbNfLKU8H47qAQ4mdX5bY/0rcOEjWF3EyMvxvzOX0UmA7fsxBVIMMlWex4ZZERyNxZwYd+lTcjns7fvso1ubwaB3W4a64dsUyPBWJuz/CLRvR2zCB1RlH5dYoP+AAvh+E6PZYqi23eFgf5dcg/Hlbos9m9mCKfD2C0TbJtOYikyxiw9IG968pzVIL/xPRc3VEH8Pjhec5vB17p4uJOeyqitGJSLQhbCrM8YejbImkWrGIBH+O6XuqLuvHS1NieTEyGWVD/NT1GQkejUw/1qSjIyVPrcINON6n7ddR1uIBXDMAwVnsCUlKmkK3VWhnHY7hRfzSkeQRvFZFsh/RHbipnzzgzoQO38KFliT/wJupq6eJ8FrdPuieiN0DNevSUxH8G1sQPZi6cN4Zq56UDd1y3B9HPFWYbEHyX3yUSnQ63J+KMxFTVTgR0pKCqTa70K+ijOPuGs/O4/3Q0SZM4uGEdod02DN9jJcrZp4zeCGRJHyGPxvanGijEuWsP1sR3Ps7SM7hXN6s0tEPSxLzT1ujheFfqJGkL3Mckk0X7r/oKOK/45uKuk9kOs2b7Cg3KcN7IfJBjtO8WXwXRzgnByA6g99Ka4AjkZzZzkdfx+4Mq6H3Cvfn8UEXIzm2y02Yxqu4NnaXp7oY+Q+D2ZYW0EvUeAAAAABJRU5ErkJggg==" alt="" width="20" height="20">Nu doar surprindem momente. Le transformăm în amintiri care trăiesc o viață întreagă.</p>
+    <section class="price reveal" aria-labelledby="tarif">
+      <span class="price-label" id="tarif">Tarif pachet</span>
+      <span class="price-value"><del aria-label="Tarif anterior: 1.100 euro">1.100&nbsp;€</del><strong aria-label="Tarif actual: 800 euro">800&nbsp;€</strong></span>
+    </section>
   </main>
   <footer class="footer wrap">
     <a href="tel:+40754241346">0754 241 346</a>
