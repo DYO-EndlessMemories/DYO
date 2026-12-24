@@ -293,3 +293,7 @@ h2{color:#183d62}
   .load-more-area .button{padding:10px 16px;font-size:.82rem}
 }
 
+
+/* Keep navigation labels centered beside the favorites count. */
+.winter-header .bar nav{align-items:center}
+.winter-header .bar nav a:not([hidden]){display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap;line-height:1.2}
