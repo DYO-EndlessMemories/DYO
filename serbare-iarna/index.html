@@ -21,6 +21,7 @@
    let html=await response.text();
    if(!html.includes('id="gallery-grid"')||!html.includes('class="person-chip'))throw Error('Gallery unavailable');
    // The private page structure comes from current storage; all primary CSS and gallery logic run on GitHub.
+   html=html.replace(/href="winter\.css([^"]*)"/,(_,query)=>'href="winter.css'+query+(query?'&':'?')+'nav=1"');
    html=html.replaceAll('src="preview/','src="'+remote+'preview/')
        .replaceAll('data-original="../fotografii/','data-original="'+base+'fotografii/')
        .replaceAll('src="dyo-logo.png"','src="'+remote+'dyo-logo.png"')
