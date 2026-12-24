@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer">
+<title>O iarnă de poveste — DYO Endless Memories</title>
+<style>body{margin:0;display:grid;place-items:center;min-height:100vh;background:#f5fbff;color:#203e5d;font:16px/1.6 system-ui,sans-serif}main{max-width:440px;padding:32px;text-align:center}h1{font:36px Georgia,serif;color:#1976d2}a{color:#1976d2}button{padding:10px 20px;font:inherit;background:#1976d2;color:white;border:0;border-radius:10px;cursor:pointer}</style>
+</head>
+<body><main><h1>O iarnă de poveste</h1><p id="status">Se încarcă galeria…</p><p id="retry" hidden><button onclick="location.reload()">Încearcă din nou</button></p><p id="legacy" hidden><a rel="noreferrer">Deschide galeria originală</a></p></main>
+<script>
+(async()=>{
+ const status=document.getElementById('status'), retry=document.getElementById('retry'), legacy=document.getElementById('legacy');
+ const key=location.hash.slice(1);
+ if(!/^[A-Za-z0-9_-]{20,128}$/.test(key)){status.textContent='Pentru a deschide fotografiile, folosește linkul complet primit.';return;}
+ const base='https://o-iarna-de-poveste-dyo.bladedalto4.chatgpt.site/g/'+key+'/';
+ const remote=base+'site/';
+ legacy.querySelector('a').href=remote;
+ try{
+   const response=await fetch(remote,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+   if(!response.ok)throw Error('Gallery unavailable');
+   let html=await response.text();
+   if(!html.includes('id="gallery-grid"')||!html.includes('class="person-chip'))throw Error('Gallery unavailable');
+   // The private page structure comes from current storage; all primary CSS and gallery logic run on GitHub.
+   html=html.replaceAll('src="preview/','src="'+remote+'preview/')
+       .replaceAll('data-original="../fotografii/','data-original="'+base+'fotografii/')
+       .replaceAll('src="dyo-logo.png"','src="'+remote+'dyo-logo.png"')
+       .replaceAll('href="winter-type.css','href="'+remote+'winter-type.css')
+       .replaceAll('src="archive.js"','src="'+remote+'archive.js"')
+       .replaceAll('src="videos.js"','src="'+remote+'videos.js"');
+   html=html.replace(/(<script src="gallery\.js[^"]*" defer><\/script>)/,
+     '<script defer src="remote-config.js"></'+'script>$1');
+   const setup='<style>:root{--winter-crystal-image:url("'+remote+'winter-crystals.png?v=3")}</style>'+
+       '<script>window.winterRemoteBase='+JSON.stringify(remote)+';<\/script>';
+   html=html.replace('</head>',setup+'</head>');
+   document.open();document.write(html);document.close();
+ }catch(e){status.textContent='Galeria nu s-a putut încărca momentan.';retry.hidden=false;legacy.hidden=false;}
+})();
+</script></body></html>
