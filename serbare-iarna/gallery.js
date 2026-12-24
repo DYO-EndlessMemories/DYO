@@ -599,7 +599,7 @@ prepareDownloadZip.addEventListener("click", async () => {
     const output = files.length > 24 ? await temporaryZipFile() : null;
     let archive;
     try {
-      const load = async (file, signal) => (await readDatedPhoto(file, signal)).stamp(date);
+      const load = (file, signal) => readOriginal(file, signal);
       archive = await makePhotoZip(files, load, controller.signal, done => {
         if (!controller.signal.aborted) downloadStatus.textContent = done + " din " + files.length + " fotografii pregătite pentru ZIP.";
       }, output, date);
@@ -882,7 +882,8 @@ async function readOriginal(file, signal) {
 
 async function readDatedPhoto(file, signal) {
   const original = await readOriginal(file, signal);
-  return { file: original, size: original.size, stamp: () => original };
+  const { prepareDatedPhoto } = await import("./photo-date.js?v=1");
+  return prepareDatedPhoto(original);
 }
 
 function renderPhotoProgress(session) {
