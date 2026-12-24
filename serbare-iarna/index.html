@@ -28,6 +28,7 @@
        .replaceAll('href="winter-type.css','href="'+remote+'winter-type.css')
        .replaceAll('src="archive.js"','src="'+remote+'archive.js"')
        .replaceAll('src="videos.js"','src="'+remote+'videos.js"');
+   html=html.replace(/src="gallery\.js([^"]*)"/,(_,query)=>'src="gallery.js'+query+(query?'&':'?')+'download-date=1"');
    html=html.replace(/(<script src="gallery\.js[^"]*" defer><\/script>)/,
      '<script defer src="remote-config.js"></'+'script>$1');
    const setup='<style>:root{--winter-crystal-image:url("'+remote+'winter-crystals.png?v=3")}</style>'+
